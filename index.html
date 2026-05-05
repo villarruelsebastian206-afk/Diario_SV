@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestro Diario</title>
+
+<!-- Fuente bonita -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Poppins:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+}
+
+header {
+    text-align: center;
+    padding: 40px 20px;
+    color: white;
+}
+
+header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    margin: 0;
+}
+
+header h2 {
+    font-weight: 300;
+    font-size: 16px;
+    margin-top: 10px;
+    opacity: 0.9;
+}
+
+.container {
+    background: white;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+
+textarea {
+    width: 100%;
+    height: 100px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    padding: 10px;
+    resize: none;
+    font-size: 14px;
+}
+
+button {
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #1e88e5;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1565c0;
+}
+
+.entry {
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.fecha {
+    font-size: 12px;
+    color: gray;
+    margin-top: 5px;
+}
+
+.delete-btn {
+    background: #e53935;
+    margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container {
+        margin: 10px;
+    }
+}
+</style>
+
+</head>
+<body>
+
+<header>
+    <h1>12/10/2025 El dia que esta bonita historia comenzó</h1>
+    <h2>Sebastian & Veronica 💙</h2>
+</header>
+
+<div class="container">
+    <h3>Escribir recuerdo</h3>
+    <textarea id="texto" placeholder="Escribe algo bonito, un recuerdo, algo que pasó hoy..."></textarea>
+    <button onclick="guardar()">Guardar</button>
+</div>
+
+<div class="container">
+    <h3>Momentos guardados</h3>
+    <div id="lista"></div>
+</div>
+
+<script>
+let entradas = JSON.parse(localStorage.getItem("diario")) || [];
+
+function guardar() {
+    let texto = document.getElementById("texto").value;
+
+    if (texto === "") {
+        alert("Escribe algo primero");
+        return;
+    }
+
+    let fecha = new Date().toLocaleString();
+
+    entradas.unshift({ texto, fecha });
+
+    localStorage.setItem("diario", JSON.stringify(entradas));
+
+    document.getElementById("texto").value = "";
+
+    mostrar();
+}
+
+function mostrar() {
+    let contenedor = document.getElementById("lista");
+    contenedor.innerHTML = "";
+
+    entradas.forEach((e, index) => {
+        let div = document.createElement("div");
+        div.classList.add("entry");
+
+        div.innerHTML = `
+            <div>${e.texto}</div>
+            <div class="fecha">${e.fecha}</div>
+            <button class="delete-btn" onclick="eliminar(${index})">Eliminar</button>
+        `;
+
+        contenedor.appendChild(div);
+    });
+}
+
+function eliminar(index) {
+    if (confirm("¿Eliminar este recuerdo?")) {
+        entradas.splice(index, 1);
+        localStorage.setItem("diario", JSON.stringify(entradas));
+        mostrar();
+    }
+}
+
+mostrar();
+</script>
+
+</body>
+</html>
